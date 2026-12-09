@@ -160,7 +160,9 @@
   /* ---------- 4 crops ---------- */
   .features { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px 64px; margin-top: clamp(40px, 6vw, 72px); align-items: center; }
   .crop { overflow: hidden; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -28px rgba(90,45,10,.35); }
-  .crop img { display: block; width: 100%; }
+  /* the <img> carries width/height attributes; without a CSS height the attribute height wins and the crop is
+     stretched vertically and cut off. Fill the box instead: its aspect-ratio equals the image's own. */
+  .crop img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .crop.status { aspect-ratio: 1050 / 570; }
   .crop.removal { aspect-ratio: 1050 / 543; }
   .crop.change { aspect-ratio: 1050 / 273; }
