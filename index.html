@@ -6,6 +6,9 @@
 <title>AlignerTime – Aligner Wear Time Tracker for iPhone</title>
 <meta name="description" content="Tap when your aligners come out, tap when they go back in. AlignerTime adds up your time out against your daily goal, counts down to each aligner change, and keeps progress photos on your iPhone." />
 <link rel="canonical" href="https://alignertime.github.io/" />
+<link rel="alternate" hreflang="en" href="https://alignertime.github.io/" />
+<link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/" />
+<link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/" />
 <link rel="icon" href="icon.png" type="image/png" />
 <meta name="apple-itunes-app" content="app-id=6762070275, affiliate-data=pt=128773041&amp;ct=website-banner" />
 <meta property="og:url" content="https://alignertime.github.io/" />
@@ -14,7 +17,7 @@
 <meta property="og:description" content="Know how long your aligners have been out. Daily totals, aligner changes and private progress photos." />
 <meta property="og:image" content="https://alignertime.github.io/assets/og-image.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#f2f4f2" />
+<meta name="theme-color" content="#c6e3f3" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,562 +33,400 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
-<link rel="stylesheet" href="assets/site.css" />
-<style>
-  /* 1 · the room */
-  .hero .wall { min-height: min(64vh, 560px); }
-  .copy { position: relative; z-index: 2; max-width: 600px; padding: clamp(20px, 5vh, 56px) 0 150px; }
-  h1 span { color: var(--accent-edge); }
-  .copy p { margin: 18px 0 24px; font-size: 18px; color: var(--ink-2); max-width: 30em; }
-  .copy .fine { margin: 12px 0 0; font-size: 14px; }
-  .hero .window { position: absolute; left: 56%; bottom: 96px; width: clamp(150px, 17vw, 220px); }
-  .sill { position: absolute; left: calc(56% - 18px); bottom: 78px; width: calc(clamp(150px, 17vw, 220px) + 36px); }
-  .hero .shelf { position: absolute; right: clamp(20px, 6vw, 80px); top: 150px; width: 170px; }
-  .hero .shelf img { position: absolute; bottom: 9px; }
-  .hero .shelf .a { left: 14px; width: 52px; }
-  .hero .shelf .b { right: 14px; width: 66px; }
-  .hero .floor { min-height: 230px; padding-bottom: 36px; }
-  .hero .rug { position: absolute; left: 40%; top: 22px; width: clamp(240px, 30vw, 400px); height: 74px; }
-  .cat { position: absolute; left: calc(40% + clamp(40px, 6vw, 90px)); top: -196px; width: clamp(170px, 18vw, 240px); height: 270px; }
-  .cat img { position: absolute; left: 0; bottom: 0; width: 100%; transition: opacity .5s; }
-  .cat .off { opacity: 0; }
-  body[data-off="true"] .cat .on { opacity: 0; }
-  body[data-off="true"] .cat .off { opacity: 1; }
-  .gain { position: absolute; z-index: 4; left: 60%; top: -40px; font-weight: 800; color: var(--orange-deep); background: #fff; border-radius: 999px; padding: 4px 12px 4px 6px; display: flex; align-items: center; gap: 6px; opacity: 0; pointer-events: none; white-space: nowrap; }
-  .gain img { width: 24px; }
-  .gain.show { animation: gain 1.8s ease-out; }
-  @keyframes gain { 0% { opacity: 0; transform: translateY(10px); } 15%, 70% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-18px); } }
-  .status { position: relative; z-index: 3; margin: -150px 0 0 auto; width: min(100%, 330px); padding: 20px 20px 18px; }
-  .status .state { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--accent-edge); }
-  .status .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .status .state small { font-weight: 600; color: var(--ink-2); font-size: 14px; }
-  .status .num { font-size: 68px; margin: 8px 0 14px; min-height: 68px; display: flex; align-items: flex-end; }
-  .status .num small { font-size: 20px; }
-  .status .num.rest { font-size: 40px; }
-  .status .num.rest small { font-size: 16px; }
-  .status .num .tail { font-weight: 600; }
-  .status .press { width: 100%; }
-  .status .hint { font-size: 12.5px; color: var(--ink-2); margin-top: 12px; text-align: center; }
-
-  /* 2 · today's total */
-  .today { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 96px); align-items: start; }
-  .today .lab { font-size: 15px; font-weight: 700; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; }
-  .today .big { font-size: clamp(64px, 9vw, 112px); margin: 10px 0 18px; }
-  .meter { height: 12px; border-radius: 6px; background: #eeece8; position: relative; }
-  .meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--green); transition: width .5s; }
-  .meter.over i { background: var(--amber); }
-  .meter::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #fff; }
-  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 600; }
-  .today .eg { margin-top: 14px; }
-  .log { margin-top: 24px; }
-  .log li { display: grid; grid-template-columns: 7.4em 1fr auto; gap: 12px; align-items: baseline; padding: 10px 0; font-weight: 700; }
-  .log time, .log span { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .log li.new, .log li.new time, .log li.new span { color: var(--orange-deep); }
-  .today .after { margin-top: 18px; }
-
-  /* 3 · change day: a wall, with a calendar hanging on it */
-  .change { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-top: clamp(52px, 7vw, 92px); padding-bottom: clamp(52px, 7vw, 92px); }
-  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; margin-top: 26px; max-width: 460px; }
-  .fields label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
-  .change .field { background: rgba(255, 255, 255, .75); }
-  .hang { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px; align-items: center; }
-  .leaf { position: relative; width: 168px; background: #fff; border-radius: 6px 6px 14px 14px; text-align: center; box-shadow: 0 10px 22px rgba(0, 0, 0, .12); padding-bottom: 14px; transform: rotate(-2deg); }
-  .leaf::before { content: ""; position: absolute; left: 50%; top: -34px; width: 2px; height: 34px; background: var(--timber-dark); }
-  .leaf::after { content: ""; position: absolute; left: calc(50% - 5px); top: -40px; width: 12px; height: 12px; border-radius: 50%; background: var(--timber-dark); }
-  .leaf .mon { display: block; background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; padding: 6px 0; border-radius: 6px 6px 0 0; min-height: 36px; }
-  .leaf .day { display: block; font-size: 84px; padding-top: 6px; }
-  .leaf .dow { display: block; font-size: 15px; font-weight: 700; color: var(--ink-2); min-height: 22px; }
-  .hang .k { font-size: 14px; font-weight: 700; color: var(--ink-2); }
-  .hang .v { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
-  .change .trays { margin: 26px 0 8px; grid-column: 1 / -1; }
-  .change .under { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
-  .change .note { margin-top: 22px; font-size: 14px; color: var(--ink-2); max-width: 34em; }
-
-  /* 4 · Toofi and the wardrobe: the floor, a mirror and two shelves */
-  .toofi { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-top: clamp(44px, 6vw, 76px); padding-bottom: clamp(52px, 7vw, 92px); }
-  .mirror { position: relative; width: min(100%, 300px); margin: 0 auto; }
-  .petbox { position: relative; aspect-ratio: .71; overflow: hidden; border-radius: 26px; background: linear-gradient(#fff, var(--wall-a)); box-shadow: 0 0 0 9px var(--timber), 0 0 0 10px var(--timber-dark), 0 22px 26px rgba(0, 0, 0, .12); }
-  /* The cat and its accessories live in a square layer in the app's own proportions, so accessories land where the app puts them. */
-  .petfig { position: absolute; left: 0; top: 0; width: calc(100% / .71); aspect-ratio: 1; transform-origin: 13.45% 94.4%; transform: translate(-13.45%, -1.4%) scale(.9); }
-  .petbox .base { position: absolute; left: 13.45%; top: 5.61%; width: 73.10%; height: 88.79%; max-width: none; }
-  .petbox .acc { position: absolute; z-index: 1; height: auto; pointer-events: none; max-width: none; }
-  .petbox .acc.head { width: 52.34%; left: 23.83%; top: .93%; }
-  .petbox .acc.face { width: 47.66%; left: 26.17%; top: 27.1%; }
-  .petbox .acc.neck { width: 40.19%; left: 29.91%; top: 52.34%; }
-  .mirror .rug { position: absolute; left: -12%; right: -12%; bottom: -26px; height: 60px; z-index: -1; }
-  .toofi .floor-in { position: relative; z-index: 1; }
-  .wallet { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 15px; color: var(--ink-2); }
-  .wallet img { width: 34px; }
-  .wallet b { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 6px; white-space: nowrap; }
-  .rack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin-top: 18px; max-width: 520px; position: relative; }
-  .rack .plank { position: absolute; left: 0; right: 0; top: 84px; }
-  .rack button { background: none; border: 0; padding: 0 0 6px; cursor: pointer; text-align: center; border-radius: 12px; }
-  .rack button img { height: 64px; width: auto; margin: 16px auto 20px; transition: transform .2s; }
-  .rack button:hover img { transform: translateY(-4px); }
-  .rack .nm { display: block; font-size: 15px; font-weight: 800; }
-  .rack .pr { display: inline-block; font-size: 13px; font-weight: 700; color: var(--ink-2); }
-  .rack button.owned .pr { color: var(--green-ink); }
-  .rack button[aria-pressed="true"] .pr { background: var(--green-soft); color: var(--green-ink); border-radius: 999px; padding: 0 9px; }
-  .rack button.short img { animation: short .35s; }
-  @keyframes short { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-  .msg { min-height: 1.5em; margin-top: 14px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
-
-  /* 5 · progress photos: a framed picture */
-  .photos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
-  .viewer { width: min(100%, 440px); margin: 0 auto; padding: 10px; }
-  .cmp, .tl-frame { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #cfe3f6; box-shadow: 0 0 0 9px var(--timber), 0 0 0 10px var(--timber-dark); touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
-  .cmp { --pos: 50%; }
-  .cmp img, .tl-frame img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-  .cmp .after { -webkit-clip-path: inset(0 0 0 var(--pos)); clip-path: inset(0 0 0 var(--pos)); }
-  .cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: #fff; pointer-events: none; }
-  .cmp .handle::after { content: "‹ ›"; position: absolute; top: 13%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); display: grid; place-items: center; font-weight: 800; font-size: 15px; color: var(--ink-2); }
-  .cmp .lab, .tl-frame .tag { position: absolute; bottom: 12px; z-index: 20; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, .92); padding: 3px 11px; border-radius: 99px; pointer-events: none; font-variant-numeric: tabular-nums; }
-  .tl-frame .tag { left: 12px; }
-  .tl-frame img { opacity: 0; }
-  .tl-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 24px; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
-  .tl-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; opacity: .5; transition: opacity .2s; pointer-events: none; -webkit-user-drag: none; }
-  .tl-strip img.on { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
-  .viewer .sr:focus-visible + .handle::after, .viewer.kb .tl-strip { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .seg { display: inline-flex; margin-top: 22px; border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
-  .seg button { border: 0; background: none; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: 15px; cursor: pointer; }
-  .seg button[aria-selected="true"] { background: var(--ink); color: #fff; }
-  .poses { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--ink); }
-  .poses li { text-align: center; font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.3; }
-  .poses .pic { height: 58px; display: grid; place-items: center; margin-bottom: 8px; }
-  .poses img { max-height: 58px; width: auto; max-width: 78%; }
-
-  /* 6 · more, and privacy */
-  .more { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 96px); align-items: start; border-top: 1px solid var(--rule); }
-  .surf { margin-top: 24px; }
-  .surf li { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; padding: 12px 0; }
-  .surf img { max-height: 40px; width: auto; max-width: 56px; margin: 0 auto; }
-  .surf .four { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-  .surf .four img { max-height: 22px; max-width: 26px; }
-  .surf p { color: var(--ink-2); font-size: 15px; }
-  .pro { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--blue-deep); background: var(--blue-soft); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; margin-left: 4px; }
-  .private h2 { font-size: clamp(22px, 2.2vw, 28px); }
-  .private h3 { margin-top: 30px; }
-  .private p { color: var(--ink-2); margin-top: 10px; }
-
-  /* 7 · questions */
-  .qs { border-top: 1px solid var(--rule); }
-  .qa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 6vw, 96px); margin: 24px 0 26px; border-top: 2px solid var(--ink); }
-  .qa article { padding: 18px 0 20px; border-bottom: 1px solid var(--rule); }
-  .qa p { color: var(--ink-2); margin-top: 6px; }
-
-  /* 8 · back in the room */
-  .end .wall { padding-top: clamp(48px, 6vw, 80px); padding-bottom: 150px; }
-  .end p { color: var(--ink-2); margin: 8px 0 20px; }
-  .end .floor { min-height: 96px; }
-  .end .bed { position: absolute; right: clamp(8px, 9vw, 150px); top: 14px; width: clamp(230px, 28vw, 360px); height: 64px; }
-  .end .bed .rug { position: absolute; inset: 0; }
-  .end .bed::after { content: ""; position: absolute; left: 22%; right: 14%; top: 30%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 45, 35, .28), rgba(70, 45, 35, 0)); }
-  .end .nap { position: absolute; z-index: 1; left: 50%; bottom: 8%; transform: translateX(-46%); width: 70%; }
-
-  @media (max-width: 760px) {
-    .copy { padding-bottom: 210px; }
-    .hero .window { left: auto; right: 22px; bottom: 34px; width: 118px; }
-    .sill { left: auto; right: 4px; bottom: 16px; width: 154px; }
-    .hero .shelf { display: none; }
-    .hero .rug { left: 4px; top: 16px; width: 230px; height: 56px; }
-    .cat { left: 30px; top: -168px; width: 168px; height: 230px; }
-    .gain { left: 150px; top: -150px; }
-    .hero .floor { padding-top: 96px; }
-    .status { margin: 0; width: 100%; }
-    .today, .change, .toofi, .photos, .more, .qa { grid-template-columns: minmax(0, 1fr); }
-    .hang { margin-top: 30px; gap: 0 20px; }
-    .leaf { width: 138px; }
-    .leaf .day { font-size: 66px; }
-    .mirror { width: min(74%, 250px); margin-bottom: 20px; }
-    .rack button img { height: 50px; }
-    .rack .plank { top: 70px; }
-    .rack .nm { font-size: 13.5px; }
-    .photos .viewer { order: 2; }
-    .end .wall { padding-bottom: 170px; }
-    .end .bed { right: 6px; width: 240px; height: 54px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .gain.show { opacity: 1; } }
-</style>
+<link rel="stylesheet" href="assets/astra.css" />
+<script defer src="assets/calc.js"></script>
+<script defer src="assets/astra.js"></script>
 </head>
-<body data-off="false">
-<script>
-/* Room state before first paint: dusk between 17:00 and 20:00, like the app. ?phase=day|dusk and ?off=1 are for checking. */
-(function () {
-  var q = new URLSearchParams(location.search), h = new Date().getHours();
-  document.body.dataset.phase = q.get('phase') || (h >= 17 && h < 20 ? 'dusk' : 'day');
-  if (q.has('off')) document.body.dataset.off = 'true';
-})();
-</script>
-
-<!-- 1 · the room -->
-<div class="hero">
-  <div class="wall">
-    <header class="top">
-      <a class="brand" href="./"><img src="icon.png" alt="" />AlignerTime</a>
-      <nav aria-label="Main"><a href="#today">Today’s total</a><a href="#change">Change day</a><a href="#toofi">Toofi</a><a href="#photos">Photos</a><a href="aligner-tray-calculator/">Calculator</a><a class="keep" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8">Get the app</a></nav>
-    </header>
-    <div class="copy">
-      <h1>Tap when your aligners come out. <span>Tap when they go back in.</span></h1>
-      <p>AlignerTime adds up the day against your goal and keeps track of which aligner you’re on. Toofi’s room turns warm while your aligners are out, and cool again once they’re back in.</p>
-      <a class="store" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.9zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg><span><small>Download on the</small><strong>App Store</strong></span></a>
-      <p class="fine">Free to start · iPhone · No account</p>
-    </div>
-    <div class="window" aria-hidden="true"><i></i><i></i></div>
-    <div class="sill plank" aria-hidden="true"></div>
-    <div class="shelf plank" aria-hidden="true"><img class="a" src="assets/room/ic-wearback.webp" alt="" /><img class="b" src="assets/room/case-night.webp" alt="" /></div>
-  </div>
-  <div class="floor">
-    <div class="rug" aria-hidden="true"></div>
-    <div class="cat">
-      <img class="on" src="assets/room/sit.webp" width="518" height="560" alt="Toofi the cat sitting in the room" />
-      <img class="off" src="assets/room/wave.webp" width="489" height="560" alt="Toofi holding your aligner case" />
-    </div>
-    <p class="gain" id="gain" aria-hidden="true"><img src="assets/room/coin.webp" alt="" />+20 energy</p>
-    <div class="status card">
-      <p class="state"><span id="stateTxt">Aligners In</span> <small id="since"></small></p>
-      <p class="num" id="num">–</p>
-      <button class="press" type="button" id="toggle">Remove Aligners</button>
-      <p class="hint">Try it. In this demo one second counts as a minute.</p>
-    </div>
-    <p class="sr" role="status" id="live"></p>
-  </div>
-</div>
-
-<main>
-<!-- 2 · today's total -->
-<section class="band today" id="today" aria-labelledby="today-title">
-  <div>
-    <p class="lab">Today’s removal time <span class="pill" id="pill">≤2h</span></p>
-    <p class="num big" id="total"></p>
-    <div class="meter" id="meter" aria-hidden="true"><i id="meterFill"></i></div>
-    <div class="scale" aria-hidden="true"><span>0h</span><span>2h</span><span>4h</span></div>
-    <p class="eg">An example day on a 22-hour wear goal. The button up top adds to it.</p>
-  </div>
-  <div>
-    <h2 id="today-title">Every time out adds up into one figure.</h2>
-    <p class="say">So you can see how you’re doing against your daily wear goal. The app keeps the count so you don’t have to.</p>
-    <ul class="log rules" id="log">
-      <li><time>7:12–7:31</time>Breakfast<span>19 min</span></li>
-      <li><time>10:40–10:46</time>Coffee<span>6 min</span></li>
-      <li><time>12:28–12:57</time>Lunch<span>29 min</span></li>
-      <li><time>16:05–16:11</time>Snack<span>6 min</span></li>
-    </ul>
-    <p class="say after">Every day ends up in the calendar, which shows each day’s time out at a glance. Tap a day in the app to see, add or correct its sessions.</p>
-  </div>
-</section>
-
-<!-- 3 · change day -->
-<section class="wall change" id="change" aria-labelledby="change-title">
-  <div>
-    <h2 id="change-title">Know which aligner you’re on, and when to switch.</h2>
-    <p class="say">Enter your plan once: your current aligner, how many there are, and how many days you wear each. Try it with your own numbers.</p>
-    <form class="fields" id="calc" novalidate>
-      <label>Current aligner<input class="field" id="cur" type="number" inputmode="numeric" min="1" max="99" value="5" /></label>
-      <label>Total aligners<input class="field" id="tot" type="number" inputmode="numeric" min="1" max="99" value="20" /></label>
-      <label>Days per aligner<input class="field" id="per" type="number" inputmode="numeric" min="1" max="30" value="14" /></label>
-      <label>Started this one on<input class="field" id="start" type="date" /></label>
-    </form>
-    <p class="err" id="err" hidden></p>
-  </div>
-  <div aria-live="polite">
-    <div class="hang">
-      <div class="leaf"><span class="mon" id="leafMon"></span><span class="num day" id="leafDay">–</span><span class="dow" id="leafDow"></span></div>
-      <div>
-        <p class="k" id="nextLbl">Next change</p>
-        <p class="v" id="nextOut">–</p>
-        <p class="k">Last aligner ends around</p>
-        <p class="v" id="lastOut">–</p>
+<body id="top">
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="apple" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.9zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/>
+    </symbol>
+    <symbol id="away" viewBox="0 0 20 20">
+      <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cloud" viewBox="0 0 185 56"><path d="M1 46Q5 34 29 34C31 19 45 14 57 18C83-12 124-1 131 26C149 21 161 33 162 38C185 37 189 51 180 52C128 57 38 56 8 53Q0 52 1 46" fill="#fff"/></symbol>
+  </svg>
+  <a class="skip" href="#today">Skip to wear time</a>
+  <main>
+    <section id="hello" aria-labelledby="headline">
+      <div class="sky">
+        <header class="nav">
+          <a class="brand" href="#top"><img src="icon.png" width="46" height="46" alt="">AlignerTime</a>
+          <nav aria-label="Main">
+            <a href="#today">Wear time</a>
+            <a href="#change">Tray changes</a>
+            <a href="#toofi">Toofi</a>
+            <a href="#photos">Photos</a>
+            <a href="aligner-tray-calculator/">Calculator</a>
+            <a href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8" data-goatcounter-click="download-website-home">App Store <svg aria-hidden="true"><use href="#away"/></svg></a>
+          </nav>
+        </header>
+        <div class="panorama">
+          <div class="weather" aria-hidden="true">
+            <i class="sun"></i>
+            <svg class="wisp left" viewBox="0 0 185 56"><use href="#cloud"/></svg>
+            <svg class="wisp right" viewBox="0 0 185 56"><use href="#cloud"/></svg>
+            <svg class="birds" viewBox="0 0 90 39" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 23Q16 21 22 34Q23 20 36 16M58 9Q66 8 72 16Q74 7 83 5"/>
+            </svg>
+          </div>
+          <svg class="meadow hills" aria-hidden="true" viewBox="0 0 1440 272" fill="none" preserveAspectRatio="none">
+            <defs>
+              <g id="tree">
+                <path d="M-39 6C-53-12-42-42-36-60Q-19-115 3-114C24-114 33-79 41-50C56 4 34 25 1 25Q-28 25-39 6" fill="currentColor"/>
+                <path d="M0-60L1 45M0-32L-15-45M0-16L15-30" stroke="#5F5A55" stroke-opacity=".54" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+              </g>
+              <g id="grass" stroke="#8FAE95" stroke-width="4.5" stroke-linecap="round">
+                <path d="M0 0L-4-7M9-1L11-12M16 0L22-6"/>
+              </g>
+              <g id="flower">
+                <path d="M0 2L-1 22M-1 18Q3 10 11 11Q8 19-1 18M-1 15Q-7 7-12 9Q-10 17-1 15" stroke="#8FAE95" stroke-width="2.4" fill="#8FAE95" stroke-linecap="round"/>
+                <g fill="white"><ellipse rx="4.6" ry="10.5" transform="rotate(8)"/><ellipse rx="4.6" ry="11" transform="rotate(65)"/><ellipse rx="4.9" ry="11" transform="rotate(126)"/></g>
+                <circle r="4.4" fill="#FFCE78"/>
+              </g>
+            </defs>
+            <path d="M0 23Q85 19 213 63C387 122 486 129 697 108C885 89 958 118 1142 62C1250 29 1347 66 1440 29V272H0Z" fill="#B0CAAE" opacity=".56"/>
+            <path d="M0 105C137 145 215 125 344 97C552 50 692 178 935 129C1134 89 1265 125 1440 42V272H0Z" fill="#8FAE95" opacity=".62"/>
+            <use href="#tree" transform="translate(36 116) rotate(-8) scale(.96)" color="#8FAE95"/>
+            <use href="#tree" transform="translate(129 131) rotate(9) scale(.62)" color="#9DB083"/>
+            <use href="#tree" transform="translate(1292 129) rotate(-7) scale(.68)" color="#8FAE95"/>
+            <use href="#tree" transform="translate(1370 106) rotate(10) scale(.8)" color="#9DB083"/>
+            <path d="M0 113C230 132 274 164 496 147C667 134 779 160 942 156C1153 149 1300 91 1440 112V272H0Z" fill="#B0CAAE"/>
+            <path d="M0 129C200 130 349 195 625 152C918 115 943 200 1227 141C1361 111 1416 139 1440 136V272H0Z" fill="#EEF5EC" fill-opacity=".35"/>
+            <use href="#grass" transform="translate(257 170) rotate(5) scale(.84)"/>
+            <use href="#grass" transform="translate(52 168) rotate(8)"/>
+            <use href="#grass" transform="translate(1181 171) rotate(-9) scale(.86)"/>
+            <use href="#grass" transform="translate(1367 151) rotate(-12) scale(.72)"/>
+            <use href="#flower" transform="translate(162 160) rotate(-14) scale(1.08)"/>
+            <use href="#flower" transform="translate(201 173) rotate(5) scale(.72)"/>
+            <use href="#flower" transform="translate(343 145) rotate(12) scale(.64)"/>
+            <use href="#flower" transform="translate(1233 157) rotate(-10) scale(.84)"/>
+            <use href="#flower" transform="translate(1277 148) rotate(9) scale(1.15)"/>
+            <use href="#flower" transform="translate(1320 172) rotate(10) scale(.58)"/>
+            <path fill="#FFF" d="M0 272V253C278 179 441 125 720 125C980 125 1182 176 1440 242V272Z"/>
+          </svg>
+          <svg class="meadow valley" aria-hidden="true" viewBox="0 0 440 180" preserveAspectRatio="none">
+            <path d="M0 14Q44 6 102 48T240 56C286 45 384 17 440 20V180H0Z" fill="#B0CAAE" opacity=".55"/>
+            <path d="M0 80C104 84 123 44 227 74S356 53 440 42V180H0Z" fill="#8FAE95" opacity=".58"/>
+            <g fill="#8FAE95"><path d="M13 87C-2 73 18 5 33 5C54 5 74 94 39 94Q19 94 13 87"/><path d="M354 91Q357 43 373 43C389 43 402 100 378 102Q356 106 354 91"/></g>
+            <g fill="#9DB083"><path d="M58 91Q57 49 71 50C86 50 97 107 70 102Q56 102 58 91"/><path d="M394 84Q380 69 398 25Q414-11 431 29Q457 95 418 94Q401 95 394 84"/></g>
+            <path d="M32 52V96M32 74L21 63M32 82L44 71M414 54L417 97M415 73L405 64M416 81L427 70M70 82L71 108M373 77V103" fill="none" stroke="#5F5A55" stroke-opacity=".52" stroke-width="3.3" stroke-linecap="round"/>
+            <path d="M0 91C74 91 106 123 224 102Q322 84 440 95V180H0Z" fill="#B0CAAE"/>
+            <path d="M0 104Q96 114 178 112T440 103V180H0Z" fill="#EEF5EC" fill-opacity=".35"/>
+            <path d="M16 126L13 119M23 125L27 116M396 123L394 116M402 124L407 117" stroke="#8FAE95" stroke-width="3.5" stroke-linecap="round"/>
+            <g fill="#fff"><path d="M60 114q-11-13 0-7q6-13 5 0q14-4 4 5q10 7-3 5q-5 11-6 0q-11 1 0-3M370 114q-9-11 0-7q6-12 5 0q12-5 4 5q10 7-3 5q-5 11-6 0q-11 1 0-3"/></g>
+            <circle cx="63" cy="112" r="3.7" fill="#FFCE78"/><circle cx="373" cy="112" r="3.5" fill="#FFCE78"/>
+            <path d="M0 180V161Q212 53 440 159V180Z" fill="white"/>
+          </svg>
+          <h1 id="headline"><span>Take your<br class="wide"> time.</span> <span>I’ll keep<br class="wide"> track.</span></h1>
+          <figure class="hello-cat">
+            <img src="assets/astra/HeroWave.webp" width="786" height="1004" alt="Toofi the tabby waves hello, holding a blue aligner case." fetchpriority="high">
+            <svg aria-hidden="true" class="wave" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5">
+              <path d="M34 26Q27 16 26 7M24 36 6 31"/>
+            </svg>
+          </figure>
+        </div>
       </div>
-      <div class="trays" id="dots" aria-hidden="true"></div>
-      <p class="under"><span id="pct"></span><span id="cheer"></span></p>
-    </div>
-    <p class="note">An estimate from your numbers. Your orthodontist’s schedule comes first. <a class="lnk" href="aligner-tray-calculator/">See your full schedule and add every change to your calendar</a></p>
-  </div>
-</section>
-
-<!-- 4 · Toofi and the wardrobe -->
-<section class="floor toofi" id="toofi" aria-labelledby="toofi-title">
-  <div class="mirror">
-    <div class="petbox" id="petbox">
-      <div class="petfig">
-        <img class="base" src="assets/app/pet-wardrobe.webp" alt="Toofi in the mirror, wearing the accessories you pick" />
-        <img class="acc head" id="acc-head" alt="" hidden />
-        <img class="acc face" id="acc-face" alt="" hidden />
-        <img class="acc neck" id="acc-neck" alt="" hidden />
+      <div class="intro">
+        <p class="greeting">Hi, I’m Toofi, your aligner buddy.</p>
+        <p class="intro-text">I’ll track removal time, tray changes, and progress photos—so you don’t have to.</p>
+        <a class="download" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8" data-goatcounter-click="download-website-home">
+          <svg aria-hidden="true"><use href="#apple"/></svg>Download for iPhone
+        </a>
+        <p class="fine">Free to start <span>·</span> No account needed</p>
       </div>
-    </div>
-    <div class="rug" aria-hidden="true"></div>
-  </div>
-  <div class="floor-in">
-    <h2 id="toofi-title">Toofi keeps you company.</h2>
-    <p class="say">Finished wear sessions and saved progress photos earn energy. Spend it in the wardrobe.</p>
-    <p class="wallet"><img src="assets/room/coin.webp" alt="" /><b id="wallet">240 energy</b><span>Putting your aligners back in, up top, earns +20.</span></p>
-    <div class="rack" id="rack1"><div class="plank" aria-hidden="true"></div></div>
-    <div class="rack" id="rack2"><div class="plank" aria-hidden="true"></div></div>
-    <p class="msg" id="shelfMsg" aria-live="polite"></p>
-  </div>
-</section>
+    </section>
 
-<!-- 5 · progress photos -->
-<section class="band photos" id="photos" aria-labelledby="photos-title">
-  <div class="viewer" id="compare">
-    <div id="paneSide" role="tabpanel" aria-labelledby="tabSide">
-      <div class="cmp" id="cmp">
-        <img src="assets/cat2/before.webp" alt="Example: Toofi’s teeth in the first photo, a little uneven" />
-        <img class="after" src="assets/cat2/after.webp" alt="Example: Toofi’s teeth in the latest photo, lined up" />
-        <input class="sr" type="range" min="0" max="100" value="50" id="cmpRange" aria-label="Compare the first and latest photo" />
-        <span class="handle" aria-hidden="true"></span>
-        <span class="lab" style="left:12px">First photo</span><span class="lab" style="right:12px">Latest</span>
+    <section id="today" aria-labelledby="today-title">
+      <svg class="swoop" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V24C1120 118 880 97 592 51Q293 2 0 82Z"/></svg>
+      <div class="spread">
+        <div class="meal-copy">
+          <h2 id="today-title">Lunch time!</h2>
+          <p>Tap when your aligners come out and again when they go back in. I’ll add up the minutes while you enjoy your meal.</p>
+          <ol role="list" class="meals" aria-label="See the total after each meal in an example day">
+            <li><button type="button" aria-pressed="false" data-meal="Breakfast" data-minutes="19"><img src="assets/room/ic-breakfast.webp" alt=""><b>Breakfast</b><span>7:12–7:31</span><span>19 min</span></button></li>
+            <li><button type="button" aria-pressed="true" data-meal="Lunch" data-minutes="29"><img src="assets/room/ic-lunch.webp" alt=""><b>Lunch</b><span>12:28–12:57</span><span>29 min</span></button></li>
+            <li><button type="button" aria-pressed="false" data-meal="Dinner" data-minutes="32"><img src="assets/room/ic-dinner.webp" alt=""><b>Dinner</b><span>18:05–18:37</span><span>32 min</span></button></li>
+          </ol>
+          <p class="note">Pick a meal to see the total for this example day.</p>
+        </div>
+        <div class="clock-art">
+          <figure class="dial">
+            <svg aria-hidden="true" viewBox="0 0 340 340" fill="none">
+              <circle cx="170" cy="170" r="160" fill="white"/>
+              <g stroke-linecap="round" stroke="var(--tick)" stroke-width="2.8">
+                <defs>
+                  <g id="ticks">
+                    <path d="M170 22v14" stroke="var(--hand)" stroke-width="4.5"/>
+                    <path id="tick" d="M170 23v7" transform="rotate(6 170 170)"/>
+                    <use href="#tick" transform="rotate(6 170 170)"/>
+                    <use href="#tick" transform="rotate(12 170 170)"/>
+                    <use href="#tick" transform="rotate(18 170 170)"/>
+                  </g>
+                </defs>
+                <use href="#ticks" transform="rotate(0 170 170)"/>
+                <use href="#ticks" transform="rotate(30 170 170)"/>
+                <use href="#ticks" transform="rotate(60 170 170)"/>
+                <use href="#ticks" transform="rotate(90 170 170)"/>
+                <use href="#ticks" transform="rotate(120 170 170)"/>
+                <use href="#ticks" transform="rotate(150 170 170)"/>
+                <use href="#ticks" transform="rotate(180 170 170)"/>
+                <use href="#ticks" transform="rotate(210 170 170)"/>
+                <use href="#ticks" transform="rotate(240 170 170)"/>
+                <use href="#ticks" transform="rotate(270 170 170)"/>
+                <use href="#ticks" transform="rotate(300 170 170)"/>
+                <use href="#ticks" transform="rotate(330 170 170)"/>
+              </g>
+            </svg>
+            <figcaption id="total">
+              <span>Today’s Removal Time</span>
+              <strong><span id="hours">0</span><small>h</small> <span id="minutes">48</span><small>m</small></strong>
+              <span id="after">After lunch</span>
+            </figcaption>
+          </figure>
+          <img class="clock-cat" src="assets/astra/Clock.webp" width="514" height="634" loading="lazy" alt="Toofi holding a little clock.">
+        </div>
+        <div class="timer" id="timer">
+          <button type="button" id="toggle" class="action" aria-describedby="speed">Remove Aligners</button>
+          <div class="note">
+            <p id="stateTxt">Aligners In</p>
+            <p id="speed">1 second = 1 minute in this demo.</p>
+          </div>
+          <ul id="log" aria-label="Extra sessions in this demo"></ul>
+          <p class="sr" id="live" role="status"></p>
+        </div>
+        <div class="goal">
+          <p><b>22h wear goal</b><span id="remaining">1h 12m remaining</span></p>
+          <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+        </div>
       </div>
-    </div>
-    <div id="paneTl" role="tabpanel" aria-labelledby="tabTl" hidden>
-      <div class="tl-frame" id="tlFrame" role="img" aria-label="Example timeline: Toofi’s teeth, uneven at first and lined up in the latest photo">
-        <img src="assets/cat2/tl01.webp" alt="" /><img src="assets/cat2/tl02.webp" alt="" /><img src="assets/cat2/tl03.webp" alt="" /><img src="assets/cat2/tl04.webp" alt="" /><img src="assets/cat2/tl05.webp" alt="" /><img src="assets/cat2/tl06.webp" alt="" /><img src="assets/cat2/tl07.webp" alt="" /><img src="assets/cat2/tl08.webp" alt="" /><img src="assets/cat2/tl09.webp" alt="" /><img src="assets/cat2/tl10.webp" alt="" />
-        <span class="tag" id="tlTag">First photo</span>
+      <details class="session-note">
+        <summary>How is my day recorded?</summary>
+        <p>My room turns warm while your aligners are out and cool again when they’re back in. The calendar shows each day’s time out at a glance. Tap a day in the app to see, add or correct its sessions.</p>
+      </details>
+      <svg class="swoop bottom" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V8C1057 99 919 66 560 35Q240 10 0 84Z"/></svg>
+    </section>
+
+    <section id="change" aria-labelledby="change-title">
+      <div class="spread">
+        <div class="tray-copy">
+          <h2 id="change-title">Is it tray day yet?</h2>
+          <p>Tell me which aligner you’re on and how often you switch. I’ll count down to the next one.</p>
+          <form class="fields" id="calc" novalidate>
+            <label>Current aligner<input class="field" id="cur" type="number" inputmode="numeric" min="1" max="99" value="5" /></label>
+            <label>Total aligners<input class="field" id="tot" type="number" inputmode="numeric" min="1" max="99" value="20" /></label>
+            <label>Days per aligner<input class="field" id="per" type="number" inputmode="numeric" min="1" max="30" value="14" /></label>
+            <label>Started this one on<input class="field" id="start" type="date" /></label>
+          </form>
+          <p id="err" class="err" role="alert" hidden></p>
+        </div>
+        <figure class="calendar">
+          <img src="assets/astra/Calendar.webp" width="840" height="776" loading="lazy" alt="Toofi pointing to the next tray change on a desk calendar.">
+          <figcaption aria-hidden="true">
+            <span id="leafMon"></span><strong id="leafDay">–</strong><span id="leafDow"></span>
+          </figcaption>
+        </figure>
+        <div class="plan" aria-live="polite">
+          <div class="dates">
+            <div><p id="nextLbl">Next change</p><strong id="nextOut">–</strong></div>
+            <div><p>Last aligner ends around</p><strong id="lastOut">–</strong></div>
+          </div>
+          <p class="note">An estimate from your numbers. Your orthodontist’s schedule comes first.</p>
+          <a class="lnk" href="aligner-tray-calculator/">See your full schedule and add every change to your calendar <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="progress">
+          <div class="trays" id="dots" aria-hidden="true"></div>
+          <p class="under"><span id="pct"></span><span id="cheer"></span></p>
+        </div>
       </div>
-      <div class="tl-strip" id="tlStrip" aria-hidden="true"><img src="assets/cat2/tl01-s.webp" alt="" /><img src="assets/cat2/tl02-s.webp" alt="" /><img src="assets/cat2/tl03-s.webp" alt="" /><img src="assets/cat2/tl04-s.webp" alt="" /><img src="assets/cat2/tl05-s.webp" alt="" /><img src="assets/cat2/tl06-s.webp" alt="" /><img src="assets/cat2/tl07-s.webp" alt="" /><img src="assets/cat2/tl08-s.webp" alt="" /><img src="assets/cat2/tl09-s.webp" alt="" /><img src="assets/cat2/tl10-s.webp" alt="" /></div>
-      <input class="sr" type="range" min="0" max="9" step="1" value="0" id="tlRange" aria-label="Scrub through ten example progress photos" />
+    </section>
+
+    <section id="toofi" aria-labelledby="toofi-title">
+      <svg class="swoop" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V24C1120 118 880 97 592 51Q293 2 0 82Z"/></svg>
+      <div class="spread">
+        <div class="wardrobe-copy">
+          <h2 id="toofi-title">What should I wear?</h2>
+          <p>Finish a wear session or save a progress photo to earn energy. Spend it in my wardrobe.</p>
+        </div>
+        <figure class="dressing">
+          <svg aria-hidden="true" class="glints" viewBox="0 0 360 300" fill="currentColor">
+            <path id="glint" d="M0-21Q3-3 17 0Q3 3 0 21Q-3 3-17 0Q-3-3 0-21" transform="translate(38 78)"/>
+            <use href="#glint" transform="translate(293 -5) scale(.75)"/>
+            <use href="#glint" transform="translate(291 56) scale(.46)"/>
+            <use href="#glint" transform="translate(43 65) scale(.55)"/>
+          </svg>
+          <div class="mirror" id="petbox">
+            <div class="petfig">
+              <img class="base" src="assets/app/pet-wardrobe.webp" loading="lazy" width="480" height="583" alt="Toofi wearing the accessories you pick" />
+              <img class="acc head" id="acc-head" alt="" hidden />
+              <img class="acc face" id="acc-face" alt="" hidden />
+              <img class="acc neck" id="acc-neck" alt="" hidden />
+            </div>
+          </div>
+        </figure>
+        <div class="outfits">
+          <p class="wallet"><img src="assets/room/coin.webp" alt="" width="34" height="34" loading="lazy"><b id="wallet">240 energy</b></p>
+          <p class="note">Earn 20 more each time you finish a session in the <a class="lnk" href="#timer">timer demo</a>.</p>
+          <div class="rack" id="rack" role="group" aria-label="Toofi’s accessories"></div>
+          <p class="note" id="shelfMsg" role="status">Pick an accessory to unlock it and try it on.</p>
+        </div>
+      </div>
+      <svg class="swoop bottom" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V8C1057 99 919 66 560 35Q240 10 0 84Z"/></svg>
+    </section>
+
+    <section id="photos" aria-labelledby="photos-title">
+      <div class="spread">
+        <div class="photos-copy">
+          <h2 id="photos-title">Same pose every time, so the change shows.</h2>
+          <p>AlignerTime guides five poses so every photo lines up with the last. Review them on a timeline or side by side with a slider.</p>
+        </div>
+        <div class="album">
+          <div class="seg" role="tablist" aria-label="Ways to review progress photos">
+            <button type="button" role="tab" id="tabSide" aria-selected="true" aria-controls="paneSide">Side by side</button>
+            <button type="button" role="tab" id="tabTl" aria-selected="false" aria-controls="paneTl">Timeline</button>
+          </div>
+          <div class="viewer" id="compare">
+            <div id="paneSide" role="tabpanel" aria-labelledby="tabSide">
+              <div class="cmp" id="cmp">
+                <img loading="lazy" src="assets/cat2/before.webp" alt="Example: Toofi’s teeth in the first photo, a little uneven" />
+                <img loading="lazy" class="after" src="assets/cat2/after.webp" alt="Example: Toofi’s teeth in the latest photo, lined up" />
+                <input class="sr" type="range" min="0" max="100" value="50" id="cmpRange" aria-label="Compare the first and latest photo" />
+                <span class="handle" aria-hidden="true"></span>
+                <span class="lab first">First photo</span><span class="lab latest">Latest</span>
+              </div>
+            </div>
+            <div id="paneTl" role="tabpanel" aria-labelledby="tabTl" hidden>
+              <div class="tl-frame" id="tlFrame" role="img" aria-label="Example timeline: Toofi’s teeth, uneven at first and lined up in the latest photo">
+                <img loading="lazy" src="assets/cat2/tl01.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl02.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl03.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl04.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl05.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl06.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl07.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl08.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl09.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl10.webp" alt="" />
+                <span class="tag" id="tlTag">First photo</span>
+              </div>
+              <div class="tl-strip" id="tlStrip" aria-hidden="true">
+                <img loading="lazy" src="assets/cat2/tl01-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl02-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl03-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl04-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl05-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl06-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl07-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl08-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl09-s.webp" alt="" />
+                <img loading="lazy" src="assets/cat2/tl10-s.webp" alt="" />
+              </div>
+              <input class="sr" type="range" min="0" max="9" step="1" value="0" id="tlRange" aria-label="Scrub through ten example progress photos" />
+            </div>
+          </div>
+          <p class="note">Drag across these sample photos of Toofi’s teeth.</p>
+        </div>
+        <div class="poses-copy">
+          <ul class="poses">
+            <li><div class="pic"><img loading="lazy" src="assets/app/pose-teeth.webp" alt="" /></div>Teeth</li>
+            <li><div class="pic"><img loading="lazy" src="assets/app/pose-bite.webp" alt="" /></div>Bite</li>
+            <li><div class="pic"><img loading="lazy" src="assets/app/pose-face-closed.webp" alt="" /></div>Front · closed</li>
+            <li><div class="pic"><img loading="lazy" src="assets/app/pose-face-left.webp" alt="" /></div>Left profile</li>
+            <li><div class="pic"><img loading="lazy" src="assets/app/pose-face-right.webp" alt="" /></div>Right profile</li>
+          </ul>
+          <p class="note">Photos stay on your iPhone. AlignerTime doesn’t analyse them or give a diagnosis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <svg class="swoop" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V24C1120 118 880 97 592 51Q293 2 0 82Z"/></svg>
+      <div class="spread">
+        <div>
+          <h2 id="more-title">Check in without opening the app.</h2>
+          <p>Here’s what you can do with AlignerTime Pro.</p>
+          <ul class="surf">
+            <li><img loading="lazy" src="assets/app/tray.webp" alt="" /><div><h3>Live Activity</h3><p>The timer stays on the Lock Screen while your aligners are out.</p></div></li>
+            <li><img loading="lazy" src="assets/app/widget-cat.webp" alt="" /><div><h3>Home Screen widgets</h3><p>See your status and start or stop timing without opening the app.</p></div></li>
+            <li><img loading="lazy" src="assets/app/icon-watch.webp" alt="" /><div><h3>Apple Watch</h3><p>Log taking aligners out or putting them back in from your wrist. It syncs with your iPhone.</p></div></li>
+            <li><img loading="lazy" src="assets/app/icon-shortcut.webp" alt="" /><div><h3>Siri &amp; Shortcuts</h3><p>“Take off aligners”, “Put on aligners”, “Take progress photo”.</p></div></li>
+            <li><div class="four" aria-hidden="true"><img loading="lazy" src="assets/room/ic-breakfast.webp" alt="" /><img loading="lazy" src="assets/room/ic-lunch.webp" alt="" /><img loading="lazy" src="assets/room/ic-dinner.webp" alt="" /><img loading="lazy" src="assets/room/ic-bedtime.webp" alt="" /></div><div><h3>Custom reminders</h3><p>Reminders at the times you choose.</p></div></li>
+          </ul>
+        </div>
+        <div class="private" id="privacy">
+          <h3>Your treatment records are stored on your iPhone.</h3>
+          <p>Wear sessions, your aligner plan and progress photos are kept on your iPhone. No account, no name, no email. The app does send usage analytics, crash reports, purchase status and limited ad-measurement signals; none of it includes your wear history or photos. You can choose to back up or export your records. The details are in the <a class="lnk" href="https://bracetime.github.io/bracetime-privacy/">privacy policy</a>.</p>
+          <h3>Free to start. Pro when you want more.</h3>
+          <p>The timer, daily total, calendar, aligner plan, change countdown, appointments, Toofi and up to five progress photos are free. Pro adds unlimited photos and everything in the list here. Prices, trials and renewal terms are shown in the App Store before you buy.</p>
+        </div>
+      </div>
+      <svg class="swoop bottom" aria-hidden="true" viewBox="0 0 1440 92" preserveAspectRatio="none"><path d="M0 0H1440V8C1057 99 919 66 560 35Q240 10 0 84Z"/></svg>
+    </section>
+
+    <section id="questions" class="reading" aria-labelledby="q-title">
+      <h2 id="q-title">Questions people ask before they start.</h2>
+      <div class="qa">
+        <details open>
+          <summary>How many hours a day should I wear aligners?</summary>
+          <p>Most clear aligner plans ask for 20 to 22 hours a day, but your orthodontist sets your number. AlignerTime lets you pick a daily goal of 20, 21 or 22 hours and shows how much time out you have left.</p>
+        </details>
+        <details>
+          <summary>How long can my aligners be out for a meal?</summary>
+          <p>There isn’t one number per meal. What matters is the total: on a 22-hour goal, every meal, drink and brush has to fit into about two hours a day.</p>
+        </details>
+        <details>
+          <summary>When should I switch to my next aligner?</summary>
+          <p>On the schedule your orthodontist gives you, often every 7 to 14 days. AlignerTime counts down to each change from the day you started your current aligner. <a class="lnk" href="aligner-tray-calculator/">Try the aligner calculator</a></p>
+        </details>
+        <details>
+          <summary>Is AlignerTime a medical app?</summary>
+          <p>No. It’s a habit and record-keeping tool. It doesn’t diagnose anything or change your treatment plan, so always follow your dentist or orthodontist.</p>
+        </details>
+      </div>
+      <p class="disclaimer">AlignerTime is not a medical device. If you have pain, a damaged aligner or concerns about your treatment, contact your dentist or orthodontist.</p>
+    </section>
+
+    <section id="goodnight" aria-labelledby="end-title">
+      <svg aria-hidden="true" class="swoop" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0 0H1440V12C1131 118 352 122 0 12Z"/></svg>
+      <div class="dusk">
+        <div class="twilight" aria-hidden="true">
+          <svg class="moon" viewBox="0 0 100 100"><path fill="#fff8de" d="M83 69A44 44 0 0 1 49 6A45 45 0 1 0 92 68Z"/></svg>
+          <svg class="wisp left" viewBox="0 0 185 56"><use href="#cloud"/></svg>
+            <svg class="wisp right" viewBox="0 0 185 56"><use href="#cloud"/></svg>
+        </div>
+        <svg class="evening-hills" aria-hidden="true" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <path fill="#C2B6B3" opacity=".68" d="M0 2C224 29 256 98 617 92C910 89 1010 112 1221 51Q1352 6 1440 5V220H0Z"/>
+          <path fill="#ADB0A8" opacity=".62" d="M0 64C193 46 343 62 515 115Q692 168 883 113C1136 40 1262 105 1440 40V220H0Z"/>
+          <path fill="#8F948F" opacity=".67" d="M0 102Q217 83 563 162Q718 189 1054 127Q1325 89 1440 70V220H0Z"/>
+          <path fill="#D3C8C4" d="M0 141Q272 78 651 152C900 185 1194 69 1440 131V220H0Z"/>
+          <path fill="#EEEAF0" d="M0 220V218Q302 131 711 128T1440 217V220Z"/>
+        </svg>
+        <div class="last">
+          <h2 id="end-title">See you tomorrow!</h2>
+          <p>Get AlignerTime for iPhone. <span>Free to start, no account needed.</span></p>
+          <a class="download" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8" data-goatcounter-click="download-website-home">
+            <svg aria-hidden="true"><use href="#apple"/></svg>Download for iPhone
+          </a>
+        </div>
+        <div class="bed"><img src="assets/room/sleeping.webp" width="560" height="413" loading="lazy" alt="Toofi asleep beside your aligner case."></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <span>© 2026 AlignerTime</span>
+      <nav aria-label="Footer">
+        <a href="#questions">Guides</a>
+        <a href="aligner-tray-calculator/">Aligner calculator</a>
+        <a href="https://bracetime.github.io/bracetime-privacy/">Privacy Policy</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a>
+        <a href="mailto:BraceTimeApp@outlook.com">Contact</a>
+        <a href="zh-tw/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a>
+      </nav>
     </div>
-  </div>
-  <div>
-    <h2 id="photos-title">Same pose every time, so the change shows.</h2>
-    <p class="say">AlignerTime guides five poses so every photo lines up with the last. Review them on a timeline or side by side with a slider. Photos are stored on your iPhone; AlignerTime doesn’t analyse them or give a diagnosis.</p>
-    <div class="seg" role="tablist" aria-label="Ways to review progress photos">
-      <button type="button" role="tab" id="tabSide" aria-selected="true" aria-controls="paneSide">Side by side</button>
-      <button type="button" role="tab" id="tabTl" aria-selected="false" aria-controls="paneTl">Timeline</button>
-    </div>
-    <p class="eg" style="margin-top:8px">The example is Toofi’s teeth. Drag across the picture.</p>
-    <ul class="poses">
-      <li><div class="pic"><img src="assets/app/pose-teeth.webp" alt="" /></div>Teeth</li>
-      <li><div class="pic"><img src="assets/app/pose-bite.webp" alt="" /></div>Bite</li>
-      <li><div class="pic"><img src="assets/app/pose-face-closed.webp" alt="" /></div>Front · closed</li>
-      <li><div class="pic"><img src="assets/app/pose-face-left.webp" alt="" /></div>Left profile</li>
-      <li><div class="pic"><img src="assets/app/pose-face-right.webp" alt="" /></div>Right profile</li>
-    </ul>
-  </div>
-</section>
-
-<!-- 6 · more, and privacy -->
-<section class="band more" id="more">
-  <div>
-    <h2>Check it without opening the app.</h2>
-    <p class="say">The Lock Screen, Home Screen, your wrist and Siri. These come with AlignerTime Pro.</p>
-    <ul class="surf rules">
-      <li><img src="assets/app/tray.webp" alt="" /><div><h3>Live Activity <span class="pro">PRO</span></h3><p>The timer stays on the Lock Screen while your aligners are out.</p></div></li>
-      <li><img src="assets/app/widget-cat.webp" alt="" /><div><h3>Home Screen widgets <span class="pro">PRO</span></h3><p>See your status and start or stop timing without opening the app.</p></div></li>
-      <li><img src="assets/app/icon-watch.webp" alt="" /><div><h3>Apple Watch <span class="pro">PRO</span></h3><p>Log taking aligners out or putting them back in from your wrist. It syncs with your iPhone.</p></div></li>
-      <li><img src="assets/app/icon-shortcut.webp" alt="" /><div><h3>Siri &amp; Shortcuts <span class="pro">PRO</span></h3><p>“Take off aligners”, “Put on aligners”, “Take progress photo”.</p></div></li>
-      <li><div class="four" aria-hidden="true"><img src="assets/room/ic-breakfast.webp" alt="" /><img src="assets/room/ic-lunch.webp" alt="" /><img src="assets/room/ic-dinner.webp" alt="" /><img src="assets/room/ic-bedtime.webp" alt="" /></div><div><h3>Custom reminders <span class="pro">PRO</span></h3><p>Reminders at the times you choose.</p></div></li>
-    </ul>
-  </div>
-  <div class="private" id="privacy">
-    <h2>Your treatment records are stored on your iPhone.</h2>
-    <p>Wear sessions, your aligner plan and progress photos are kept on your iPhone. No account, no name, no email. The app does send usage analytics, crash reports, purchase status and limited ad-measurement signals; none of it includes your wear history or photos. You can choose to back up or export your records. The details are in the <a class="lnk" href="https://bracetime.github.io/bracetime-privacy/">privacy policy</a>.</p>
-    <h3>Free to start. Pro when you want more.</h3>
-    <p>The timer, daily total, calendar, aligner plan, change countdown, appointments, Toofi and up to five progress photos are free. Pro adds unlimited photos and everything in the list here. Prices, trials and renewal terms are shown in the App Store before you buy.</p>
-  </div>
-</section>
-
-<!-- 7 · questions -->
-<section class="band qs" id="questions" aria-labelledby="q-title">
-  <h2 id="q-title">Questions people ask before they start.</h2>
-  <div class="qa">
-    <article>
-      <h3>How many hours a day should I wear aligners?</h3>
-      <p>Most clear aligner plans ask for 20 to 22 hours a day, but your orthodontist sets your number. AlignerTime lets you pick a daily goal of 20, 21 or 22 hours and shows how much time out you have left.</p>
-    </article>
-    <article>
-      <h3>How long can my aligners be out for a meal?</h3>
-      <p>There isn’t one number per meal. What matters is the total: on a 22-hour goal, every meal, drink and brush has to fit into about two hours a day.</p>
-    </article>
-    <article>
-      <h3>When should I switch to my next aligner?</h3>
-      <p>On the schedule your orthodontist gives you, often every 7 to 14 days. AlignerTime counts down to each change from the day you started your current aligner. <a class="lnk" href="aligner-tray-calculator/">Try the aligner calculator</a></p>
-    </article>
-    <article>
-      <h3>Is AlignerTime a medical app?</h3>
-      <p>No. It’s a habit and record-keeping tool. It doesn’t diagnose anything or change your treatment plan, so always follow your dentist or orthodontist.</p>
-    </article>
-  </div>
-  <p class="disclaimer">AlignerTime is not a medical device. If you have pain, a damaged aligner or concerns about your treatment, contact your dentist or orthodontist.</p>
-</section>
-</main>
-
-<!-- 8 · back in the room -->
-<section class="end" aria-labelledby="end-title">
-  <div class="wall">
-    <h2 id="end-title">AlignerTime for iPhone</h2>
-    <p>Free to start. No account needed.</p>
-    <a class="store" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-home&amp;mt=8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.9zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg><span><small>Download on the</small><strong>App Store</strong></span></a>
-  </div>
-  <div class="floor">
-    <div class="bed">
-      <div class="rug" aria-hidden="true"></div>
-      <img class="nap" src="assets/room/sleeping.webp" width="560" height="413" alt="Toofi asleep on the rug next to an aligner case" />
-    </div>
-  </div>
-</section>
-
-<footer><span>© 2026 AlignerTime</span><nav aria-label="Footer"><a href="#questions">Guides</a><a href="aligner-tray-calculator/">Aligner calculator</a><a href="https://bracetime.github.io/bracetime-privacy/">Privacy Policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a><a href="mailto:BraceTimeApp@outlook.com">Contact</a></nav></footer>
-
-<script src="assets/calc.js"></script>
-<script>
-(() => {
-  const $ = id => document.getElementById(id), body = document.body;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pad = n => String(n).padStart(2, '0');
-
-  /* ---------- shared energy: the room earns it, the wardrobe spends it ---------- */
-  let energy = 240;
-  const renderWallet = () => { $('wallet').textContent = `${energy} energy`; };
-
-  /* ---------- 1 + 2: the room button and today's total ---------- */
-  const CAP = 180;                       // the demo timer stops at 3 h
-  let total = 60, cur = 0, timer = null, since = '';
-  const hm = m => m >= 60 ? `${Math.floor(m / 60)}<small>h</small>${m % 60}<small>m</small>` : `${m}<small>m</small>`;
-  const words = m => { const h = Math.floor(m / 60), r = m % 60, a = []; if (h) a.push(`${h} hour${h > 1 ? 's' : ''}`); if (r || !h) a.push(`${r} minute${r === 1 ? '' : 's'}`); return a.join(' '); };
-  const num = (m, tail = '') => `<span aria-hidden="true">${hm(m)}${tail}</span><span class="sr">${words(m)}${tail ? ' out today' : ''}</span>`;
-  const clock = () => { const d = new Date(); return `${d.getHours()}:${pad(d.getMinutes())}`; };
-  const paint = () => {
-    const off = body.dataset.off === 'true', all = total + (off ? cur : 0), over = all > 120;
-    $('stateTxt').textContent = off ? 'Aligners Out' : 'Aligners In';
-    $('since').textContent = off ? `· Since ${since}` : '';
-    $('num').innerHTML = off ? num(cur) : num(all, '<small class="tail">out today</small>');
-    $('num').classList.toggle('rest', !off);
-    $('toggle').textContent = off ? 'Put Aligners Back In' : 'Remove Aligners';
-    $('total').innerHTML = num(all);
-    $('meterFill').style.width = Math.min(100, all / 240 * 100) + '%';
-    $('meter').classList.toggle('over', over);
-    $('pill').textContent = over ? '>2h' : '≤2h'; $('pill').classList.toggle('over', over);
-  };
-  const stop = () => { clearInterval(timer); timer = null; };
-  $('toggle').addEventListener('click', () => {
-    const off = body.dataset.off === 'true';
-    if (!off) {
-      cur = 0; since = clock(); body.dataset.off = 'true';
-      timer = setInterval(() => { if (cur >= CAP) return stop(); cur++; paint(); }, 1000);
-      $('live').textContent = 'Aligners out. The timer is running.';
-    } else {
-      stop(); body.dataset.off = 'false';
-      if (cur > 0) {
-        total += cur;
-        const li = document.createElement('li'); li.className = 'new';
-        li.innerHTML = `<time>${since}</time>Just now<span>${cur} min</span>`; $('log').append(li);
-        energy += 20; renderWallet(); renderShelf();
-        const g = $('gain'); g.classList.remove('show'); void g.offsetWidth; g.classList.add('show');
-        setTimeout(() => g.classList.remove('show'), 1800);
-        $('live').textContent = `Aligners back in. ${words(cur)} added, ${words(total)} out today. Toofi earned 20 energy.`;
-      } else $('live').textContent = 'Aligners back in.';
-    }
-    paint();
-  });
-  if (body.dataset.off === 'true') { cur = 18; since = '16:05'; }   // ?off=1: a still frame of the warm room
-
-  /* ---------- 5: progress photos, side-by-side slider and timeline ---------- */
-  // Pointer drag: a mouse drags at once; touch drags only when the gesture is sideways, so vertical swipes still scroll the page.
-  const dragX = (el, onX, onEnd) => {
-    let d = null;
-    el.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
-      d = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === 'mouse' };
-      if (d.live) { try { el.setPointerCapture(e.pointerId); } catch (_) {} onX(e.clientX, true); e.preventDefault(); }
-    });
-    el.addEventListener('pointermove', e => {
-      if (!d || e.pointerId !== d.id) return;
-      if (!d.live) {
-        const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
-        if (dx < 4 && dy < 4) return;
-        if (dy > dx) { d = null; return; }
-        d.live = true; try { el.setPointerCapture(e.pointerId); } catch (_) {}
-        onX(d.x, true);
-      }
-      onX(e.clientX, false);
-    });
-    el.addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; if (!d.live) onX(e.clientX, true); d = null; onEnd && onEnd(); });
-    el.addEventListener('pointercancel', () => { d = null; });
-  };
-  const frac = (el, x) => { const r = el.getBoundingClientRect(); return (x - r.left) / r.width; };
-
-  const cmp = $('cmp'), cmpRange = $('cmpRange');
-  const setCmp = v => { v = Math.max(0, Math.min(100, v)); cmp.style.setProperty('--pos', v + '%'); cmpRange.value = v; };
-  cmpRange.addEventListener('input', e => setCmp(+e.target.value));
-  dragX(cmp, x => setCmp(frac(cmp, x) * 100));
-
-  const tlFrames = [...$('tlFrame').querySelectorAll('img')], tlThumbs = [...$('tlStrip').querySelectorAll('img')], tlMax = tlFrames.length - 1;
-  let tlV = 0, tlRaf = 0, tlPlayed = false;
-  const tlRender = v => {
-    v = Math.max(0, Math.min(tlMax, v)); tlV = v;
-    const i = Math.floor(v), f = v - i, n = Math.round(v);
-    tlFrames.forEach((im, k) => { im.style.zIndex = k; im.style.opacity = k === i ? 1 : k === i + 1 ? f : 0; });
-    tlThumbs.forEach((im, k) => im.classList.toggle('on', k === n));
-    $('tlTag').textContent = n === 0 ? 'First photo' : n === tlMax ? 'Latest photo' : `Photo ${n + 1} of ${tlMax + 1}`;
-    $('tlRange').value = n;
-  };
-  const tlStop = () => cancelAnimationFrame(tlRaf);
-  const tlTo = (to, ms) => {
-    tlStop(); if (reduce) return tlRender(to);
-    const from = tlV, t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; tlRender(from + (to - from) * e); if (k < 1) tlRaf = requestAnimationFrame(step); };
-    tlRaf = requestAnimationFrame(step);
-  };
-  const tlSnap = () => tlTo(Math.round(tlV), 200);
-  $('tlRange').addEventListener('input', e => { tlStop(); tlRender(+e.target.value); });
-  $('tlRange').addEventListener('focus', () => $('compare').classList.add('kb'));
-  $('tlRange').addEventListener('blur', () => $('compare').classList.remove('kb'));
-  dragX($('tlFrame'), (x, first) => { if (first) tlStop(); tlRender(frac($('tlFrame'), x) * tlMax); }, tlSnap);
-  dragX($('tlStrip'), (x, first) => { if (first) tlStop(); tlRender(frac($('tlStrip'), x) * (tlMax + 1) - .5); }, tlSnap);
-  tlRender(0);
-
-  const tabs = [[$('tabSide'), $('paneSide')], [$('tabTl'), $('paneTl')]];
-  const pick = k => {
-    tabs.forEach(([t, p], j) => { t.setAttribute('aria-selected', j === k); p.hidden = j !== k; t.tabIndex = j === k ? 0 : -1; });
-    if (k === 1 && !tlPlayed && !reduce) { tlPlayed = true; tlRender(0); tlTo(tlMax, 2600); }
-  };
-  tabs.forEach(([t], k) => { t.addEventListener('click', () => pick(k)); t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = 1 - k; pick(n); tabs[n][0].focus(); } }); });
-  pick(0);
-
-  /* ---------- 4: wardrobe (prices and slots from the app's accessory catalogue) ---------- */
-  const ITEMS = [
-    { id: 'sunrise-bow', name: 'Sunrise Bow', slot: 'neck', price: 80 },
-    { id: 'mint-beret', name: 'Mint Beret', slot: 'head', price: 160 },
-    { id: 'star-glasses', name: 'Star Glasses', slot: 'face', price: 180 },
-    { id: 'heart-glasses', name: 'Heart Glasses', slot: 'face', price: 190 },
-    { id: 'strawberry-cap', name: 'Strawberry Cap', slot: 'head', price: 250 },
-    { id: 'pearl-collar', name: 'Pearl Collar', slot: 'neck', price: 280 },
-  ];
-  const owned = new Set(), worn = {}, buttons = [];
-  function renderShelf() {
-    buttons.forEach(b => {
-      const it = ITEMS.find(i => i.id === b.dataset.id);
-      b.setAttribute('aria-pressed', worn[it.slot] === it.id);
-      b.classList.toggle('owned', owned.has(it.id));
-      b.querySelector('.pr').textContent = owned.has(it.id) ? (worn[it.slot] === it.id ? 'Wearing' : 'Owned') : `${it.price} energy`;
-    });
-    ['head', 'face', 'neck'].forEach(s => {
-      const img = $('acc-' + s), id = worn[s];
-      if (id) { if (!img.src.endsWith(`acc-${id}.webp`)) img.src = `assets/app/acc-${id}.webp`; img.hidden = false; } else img.hidden = true;
-    });
-  }
-  ITEMS.forEach((it, k) => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = it.id;
-    b.innerHTML = `<img src="assets/app/acc-${it.id}.webp" alt="" /><span class="nm">${it.name}</span><span class="pr"></span>`;
-    b.addEventListener('click', () => {
-      const msg = $('shelfMsg');
-      if (!owned.has(it.id)) {
-        if (energy < it.price) {
-          msg.textContent = `Need ${it.price - energy} more energy to unlock. Put your aligners back in up top to earn some.`;
-          b.classList.remove('short'); void b.offsetWidth; b.classList.add('short'); return;
-        }
-        energy -= it.price; owned.add(it.id); renderWallet();
-      }
-      worn[it.slot] = worn[it.slot] === it.id ? undefined : it.id;
-      msg.textContent = worn[it.slot] === it.id ? `Toofi is wearing the ${it.name}.` : `${it.name} taken off.`;
-      renderShelf();
-    });
-    buttons.push(b); $(k < 3 ? 'rack1' : 'rack2').append(b);
-  });
-  renderShelf(); renderWallet(); paint();
-})();
-</script>
+    <p class="footer-note">Visits and download-button taps are counted with GoatCounter: no cookies, no personal data.</p>
+  </footer>
+<script data-goatcounter="https://alignertime.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

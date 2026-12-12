@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://alignertime.github.io/</loc></url>
-  <url><loc>https://alignertime.github.io/aligner-tray-calculator/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://alignertime.github.io/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alignertime.github.io/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/" />
+  </url>
+  <url>
+    <loc>https://alignertime.github.io/aligner-tray-calculator/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alignertime.github.io/aligner-tray-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/aligner-tray-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/aligner-tray-calculator/" />
+  </url>
+  <url>
+    <loc>https://alignertime.github.io/zh-tw/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alignertime.github.io/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/" />
+  </url>
+  <url>
+    <loc>https://alignertime.github.io/zh-tw/aligner-tray-calculator/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alignertime.github.io/aligner-tray-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/aligner-tray-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/aligner-tray-calculator/" />
+  </url>
 </urlset>
