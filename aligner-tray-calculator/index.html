@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aligner Change Date Calculator – When to Switch Trays | AlignerTime</title>
+<meta name="description" content="Free clear aligner calculator. Enter your current aligner, total aligners and days per aligner to see your next change date, when your last aligner ends, and a full schedule you can add to your calendar." />
+<link rel="canonical" href="https://alignertime.github.io/aligner-tray-calculator/" />
+<link rel="icon" href="../icon.png" type="image/png" />
+<meta name="apple-itunes-app" content="app-id=6762070275, affiliate-data=pt=128773041&amp;ct=calculator-banner" />
+<meta property="og:url" content="https://alignertime.github.io/aligner-tray-calculator/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Aligner Change Date Calculator" />
+<meta property="og:description" content="See your next aligner change, when your last aligner ends, and add every change date to your calendar." />
+<meta property="og:image" content="https://alignertime.github.io/assets/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#f2f4f2" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Aligner Change Date Calculator",
+  "url": "https://alignertime.github.io/aligner-tray-calculator/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "description": "Works out your next clear aligner change date, when your last aligner ends, and a full change schedule you can export to your calendar.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "AlignerTime", "url": "https://alignertime.github.io/" }
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css" />
+<style>
+  /* The wall: the form on the left, the calendar and Toofi on the right. */
+  .calc-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 96px); align-items: end; padding: clamp(16px, 3vh, 36px) 0 0; }
+  .calc-top > div:first-child { padding-bottom: clamp(36px, 5vw, 60px); }
+  h1 { font-size: clamp(30px, 3.6vw, 46px); }
+  .lede { font-size: 18px; color: var(--ink-2); margin-top: 14px; max-width: 32em; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; margin-top: 26px; max-width: 460px; }
+  .fields label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .fields .field { background: rgba(255, 255, 255, .75); }
+  .err { margin-top: 14px; }
+  .side { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 22px; align-items: end; }
+  .leaf { position: relative; width: 168px; background: #fff; border-radius: 6px 6px 14px 14px; text-align: center; box-shadow: 0 10px 22px rgba(0, 0, 0, .12); padding-bottom: 14px; transform: rotate(-2deg); margin: 40px 0 44px; align-self: start; }
+  .leaf::before { content: ""; position: absolute; left: 50%; top: -34px; width: 2px; height: 34px; background: var(--timber-dark); }
+  .leaf::after { content: ""; position: absolute; left: calc(50% - 5px); top: -40px; width: 12px; height: 12px; border-radius: 50%; background: var(--timber-dark); }
+  .leaf .mon { display: block; background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; padding: 6px 0; border-radius: 6px 6px 0 0; min-height: 36px; }
+  .leaf .day { display: block; font-size: 84px; padding-top: 6px; }
+  .leaf .dow { display: block; font-size: 15px; font-weight: 700; color: var(--ink-2); min-height: 22px; }
+  .side .cat { width: min(100%, 230px); margin-bottom: -34px; position: relative; z-index: 2; justify-self: end; }
+  .strip { min-height: 64px; }
+  .strip .rug { position: absolute; right: clamp(0px, 3vw, 40px); top: 8px; width: clamp(220px, 26vw, 330px); height: 50px; }
+
+  /* The result, read like the app's numbers. */
+  .result { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 6vw, 96px); align-items: start; }
+  .result .k { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .result .v { font-size: clamp(34px, 4.6vw, 56px); margin: 6px 0 22px; }
+  .result .v.sm { font-size: clamp(24px, 2.6vw, 32px); margin-bottom: 0; }
+  .result .trays { margin-bottom: 10px; }
+  .under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .result .press { margin-top: 26px; }
+  .result .note { font-size: 14px; color: var(--ink-2); margin-top: 16px; }
+
+  .plain { padding-top: 0; }
+  .plain h2 { padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--rule); }
+  .sched { margin-top: 20px; max-height: 430px; overflow: auto; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 16px; }
+  th { text-align: left; font-size: 13px; font-weight: 800; color: var(--ink-2); padding: 10px 8px 10px 0; position: sticky; top: 0; background: #fff; box-shadow: 0 1px 0 var(--rule); }
+  td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+  td:first-child { font-weight: 800; }
+  tr.done td { color: var(--muted); }
+  tr.now td { background: var(--blue-soft); color: var(--blue-deep); }
+  tr.now td:first-child { padding-left: 10px; border-radius: 10px 0 0 10px; }
+  tr.now td:last-child { border-radius: 0 10px 10px 0; }
+  td em { font-style: normal; font-size: 12px; font-weight: 800; background: var(--blue); color: #fff; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .prose { max-width: 44em; }
+  .prose p { color: var(--ink-2); margin-top: 12px; }
+  .prose b { color: var(--ink); }
+  .app { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; align-items: start; max-width: 44em; }
+  .app > img { width: 76px; border-radius: 18px; }
+  .app h2 { padding: 0; border: 0; font-size: clamp(22px, 2.4vw, 28px); }
+  .app p { color: var(--ink-2); margin: 8px 0 16px; }
+  .app-wrap { padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--rule); }
+  .qa { margin-top: 20px; border-top: 2px solid var(--ink); max-width: 44em; }
+  .qa dt { font-weight: 800; font-size: 19px; padding-top: 16px; }
+  .qa dd { color: var(--ink-2); padding: 6px 0 18px; border-bottom: 1px solid var(--rule); }
+  .tail { padding-top: 0; }
+
+  @media (max-width: 760px) {
+    .calc-top, .result { grid-template-columns: minmax(0, 1fr); }
+    .calc-top > div:first-child { padding-bottom: 8px; }
+    .leaf { width: 138px; margin: 46px 0 30px 6px; }
+    .leaf .day { font-size: 66px; }
+    .side .cat { width: 170px; margin-bottom: -28px; }
+    .strip { min-height: 52px; }
+    .strip .rug { right: 0; width: 230px; height: 44px; }
+    .app { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
+    .app > img { width: 56px; border-radius: 14px; }
+    table { font-size: 14.5px; }
+  }
+</style>
+</head>
+<body data-off="false">
+<script>
+(function () { var q = new URLSearchParams(location.search), h = new Date().getHours(); document.body.dataset.phase = q.get('phase') || (h >= 17 && h < 20 ? 'dusk' : 'day'); })();
+</script>
+<div class="wall">
+  <header class="top">
+    <a class="brand" href="../"><img src="../icon.png" alt="" />AlignerTime</a>
+    <nav aria-label="Main"><a href="../">App</a><a href="#schedule">Schedule</a><a class="keep" href="#how">How it works</a><a class="keep" href="#questions">Questions</a></nav>
+  </header>
+  <main id="top" class="calc-top">
+    <div>
+      <h1>Aligner change date calculator</h1>
+      <p class="lede">Enter the aligner you’re on, how many you have in total and how many days you wear each one. You’ll see when to switch next, when your last aligner ends, and every change date in between.</p>
+      <form class="fields" id="calc" novalidate>
+        <label>Current aligner<input class="field" id="cur" type="number" inputmode="numeric" min="1" max="99" value="1" /></label>
+        <label>Total aligners<input class="field" id="tot" type="number" inputmode="numeric" min="1" max="99" value="20" /></label>
+        <label>Days per aligner<input class="field" id="per" type="number" inputmode="numeric" min="1" max="30" value="14" list="perList" /></label>
+        <datalist id="perList"><option value="7"></option><option value="10"></option><option value="14"></option></datalist>
+        <label>Started this one on<input class="field" id="start" type="date" /></label>
+      </form>
+      <p class="err" id="err" hidden></p>
+    </div>
+    <div class="side" aria-hidden="true">
+      <div class="leaf"><span class="mon" id="leafMon"></span><span class="num day" id="leafDay">–</span><span class="dow" id="leafDow"></span></div>
+      <img class="cat" src="../assets/room/calendar.webp" width="560" height="556" alt="" />
+    </div>
+  </main>
+</div>
+<div class="floor strip" aria-hidden="true"><div class="rug"></div></div>
+
+<section class="band result" aria-live="polite" aria-label="Your dates">
+  <div>
+    <p class="k" id="nextLbl">Next change</p>
+    <p class="num v" id="nextOut">–</p>
+    <p class="k">Last aligner ends around</p>
+    <p class="num v sm" id="lastOut">–</p>
+  </div>
+  <div>
+    <div class="trays" id="dots" aria-hidden="true"></div>
+    <p class="under"><span id="pct"></span><span id="cheer"></span></p>
+    <button class="press" id="ics" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add all changes to calendar</button>
+    <p class="note">An estimate from your numbers. Your orthodontist’s schedule comes first.</p>
+  </div>
+</section>
+
+<section class="band plain" id="schedule" aria-labelledby="schedTitle">
+  <h2 id="schedTitle">Your aligner schedule</h2>
+  <div class="sched" tabindex="0" role="region" aria-labelledby="schedTitle"><table><thead><tr><th>Aligner</th><th>Starts</th><th>Ends</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section class="band plain" id="how">
+  <h2>How the dates are worked out</h2>
+  <div class="prose">
+    <p>Each aligner is worn for the same number of days. Your <b>next change</b> is the day you started your current aligner plus the days per aligner. Your <b>last aligner ends</b> after the remaining aligners, including the one you’re wearing, have each had their full number of days.</p>
+    <p>For example, if you started aligner 5 of 20 on 1 March and wear each for 14 days, aligner 6 starts on 15 March, and aligner 20 ends 16 × 14 = 224 days after 1 March.</p>
+    <p>The calendar file adds an all-day event on each change date with a 9 am reminder. It works with Apple Calendar, Google Calendar and Outlook, and nothing you enter leaves your device.</p>
+  </div>
+</section>
+
+<section class="band tail">
+  <div class="app-wrap"><div class="app">
+    <img src="../icon.png" alt="AlignerTime app icon" />
+    <div>
+      <h2>Let your iPhone keep track for you</h2>
+      <p>AlignerTime remembers which aligner you’re on, reminds you when it’s time to switch, and adds up how long your aligners were out each day.</p>
+      <a class="store" href="https://apps.apple.com/app/apple-store/id6762070275?pt=128773041&amp;ct=website-calculator&amp;mt=8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.9zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg><span><small>Download on the</small><strong>App Store</strong></span></a>
+    </div>
+  </div></div>
+</section>
+
+<section class="band plain" id="questions">
+  <h2>Questions</h2>
+  <dl class="qa">
+    <dt>How many days should I wear each aligner?</dt>
+    <dd>Your orthodontist decides. Common schedules are 7, 10 or 14 days, and some plans change partway through. If yours changes, enter the new number from the aligner where it starts.</dd>
+    <dt>What if I wore an aligner longer than planned?</dt>
+    <dd>Put in the date you actually started your current aligner. Everything after it moves with that date.</dd>
+    <dt>Does this include refinements or retainers?</dt>
+    <dd>No. It counts the aligners in your current set. If you get refinement aligners later, start again with the new set.</dd>
+  </dl>
+  <p class="disclaimer" style="margin-top:26px">This calculator gives estimates only and isn’t medical advice. Always follow the schedule your dentist or orthodontist gives you, and contact them if an aligner doesn’t fit or something feels wrong.</p>
+</section>
+
+<footer><span>© 2026 AlignerTime</span><nav aria-label="Footer"><a href="../">AlignerTime app</a><a href="https://bracetime.github.io/bracetime-privacy/">Privacy Policy</a><a href="mailto:BraceTimeApp@outlook.com">Contact</a></nav></footer>
+
+<script src="../assets/calc.js"></script>
+</body>
+</html>
