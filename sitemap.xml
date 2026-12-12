@@ -24,4 +24,13 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://alignertime.github.io/zh-tw/aligner-tray-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://alignertime.github.io/aligner-tray-calculator/" />
   </url>
+  <url>
+    <loc>https://alignertime.github.io/guides/</loc>
+  </url>
+  <url>
+    <loc>https://alignertime.github.io/guides/track-aligner-wear-time/</loc>
+  </url>
+  <url>
+    <loc>https://alignertime.github.io/guides/aligner-progress-photos/</loc>
+  </url>
 </urlset>
